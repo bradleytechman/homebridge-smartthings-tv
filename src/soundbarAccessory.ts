@@ -8,6 +8,23 @@ import { SmartThingsAccessory } from './smartThingsAccessory.js';
 import axios from 'axios';
 
 /**
+ * Samsung removed mediaInputSource from soundbars. The SmartThings app sets
+ * the input through the execute capability. These mode numbers are what that
+ * command uses on Q-series bars, including the HW-Q900A.
+ */
+const SOUNDBAR_INPUT_MODES: Record<string, number> = {
+  digital: 25,
+  'd.in': 25,
+  hdmi: 3,
+  hdmi1: 3,
+  hdmi2: 20,
+  bluetooth: 4,
+  bt: 4,
+  wifi: 26,
+  'wi-fi': 26,
+};
+
+/**
  * Class implements a SmartThings soundbar accessory.
  */
 export class SoundbarAccessory extends SmartThingsAccessory {
@@ -76,10 +93,9 @@ export class SoundbarAccessory extends SmartThingsAccessory {
       }
     }
 
-    if (this.capabilities.find(s => s === 'samsungvd.audioInputSource') &&
-      !this.capabilities.find(s => s === 'mediaInputSource')) {
-      this.logWarn('Capability %s might not work as expected because capability %s is missing which is needed to set input sources',
-        'samsungvd.audioInputSource', 'mediaInputSource');
+    if (this.capabilities.includes('samsungvd.audioInputSource') &&
+      !this.inputSetCapability()) {
+      this.logWarn('This soundbar has no input-source command. Home can list sources, but changing them will fail.');
     }
   }
 
@@ -261,9 +277,43 @@ ping command fails mostly because of permission issues - falling back to SmartTh
     this.activeIdentifierChangeTime = Date.now();
     this.activeIdentifierChangeValue = value as number;
 
-    // HACK: because samsungvd.audioInputSource does not support setting input source use
-    // mediaInputSource samsungvd.audioInputSource to get list of supported sources
-    await this.executeCommand('mediaInputSource', 'setInputSource', [inputSource.name ?? '']);
+    const sourceName = inputSource.name ?? '';
+    const capability = this.inputSetCapability();
+    if (capability) {
+      await this.executeCommand(capability, 'setInputSource', [sourceName]);
+      return;
+    }
+
+    const mode = SOUNDBAR_INPUT_MODES[sourceName.trim().toLowerCase()];
+    if (mode !== undefined && this.hasCapability('execute')) {
+      this.logDebug('Setting soundbar input %s with soundFrom mode %s', sourceName, mode);
+      await this.executeCommand('execute', 'execute', [
+        '/sec/networkaudio/soundFrom',
+        { 'x.com.samsung.networkaudio.soundFrom': { sbMode: mode } },
+      ]);
+      return;
+    }
+
+    this.logError('Cannot set input source %s. This soundbar does not accept mediaInputSource.', sourceName);
+    throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+  }
+
+  /**
+   * Capability that accepts setInputSource, when the soundbar still has one.
+   */
+  private inputSetCapability(): string | undefined {
+    if (this.hasCapability('mediaInputSource')) {
+      return 'mediaInputSource';
+    }
+    if (this.hasCapability('samsungvd.mediaInputSource')) {
+      return 'samsungvd.mediaInputSource';
+    }
+    return undefined;
+  }
+
+  private hasCapability(id: string): boolean {
+    return this.capabilities.includes(id) ||
+      this.component.capabilities.some(capability => capability.id === id);
   }
 
   /**

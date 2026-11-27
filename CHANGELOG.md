@@ -1,3 +1,9 @@
+## [3.1.4](https://github.com/bradleytechman/homebridge-smartthings-tv/compare/v3.1.3...v3.1.4) (2026-11-27)
+
+### Bug Fixes
+
+* set a soundbar input through the SmartThings execute command when mediaInputSource is not on the device
+
 ## [3.1.3](https://github.com/bradleytechman/homebridge-smartthings-tv/compare/v3.1.2...v3.1.3) (2026-11-27)
 
 ### Features
