@@ -278,7 +278,7 @@ export class SmartThingsPlatform implements DynamicPlatformPlugin, RefreshTokenS
 
     const accessory = new this.api.platformAccessory(displayName, device.deviceId);
     accessory.context.device = device;
-    accessory.category = deviceMapping?.category ?? this.api.hap.Categories.TELEVISION;
+    accessory.category = this.categoryFor(deviceMapping, this.api.hap.Categories.TELEVISION);
 
     const tv = new TvAccessory(displayName, device, component, client, this.log, this, accessory,
       this.config.capabilityLogging as boolean ?? false,
@@ -386,7 +386,8 @@ export class SmartThingsPlatform implements DynamicPlatformPlugin, RefreshTokenS
 
     const accessory = new this.api.platformAccessory(displayName, device.deviceId);
     accessory.context.device = device;
-    accessory.category = deviceMapping?.category ?? this.api.hap.Categories.TV_SET_TOP_BOX;
+    accessory.category = this.categoryFor(deviceMapping, this.api.hap.Categories.TELEVISION);
+    this.log.info('Publishing soundbar %s as a television (category %s)', displayName, accessory.category);
 
     const soundbar = new SoundbarAccessory(displayName, device, component, client, this.log, this, accessory,
       this.config.capabilityLogging as boolean ?? false,
@@ -533,6 +534,23 @@ export class SmartThingsPlatform implements DynamicPlatformPlugin, RefreshTokenS
 
       this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
     }
+  }
+
+  /**
+   * HomeKit category for an accessory. Soundbars default to Television so Home
+   * shows the TV tile and the Control Center remote. A device mapping may
+   * override it. The config UI stores the value as a string, so coerce it.
+   */
+  private categoryFor(deviceMapping: DeviceMapping | undefined, fallback: number): number {
+    const configured = deviceMapping?.category as unknown;
+    if (configured === undefined || configured === null || configured === '') {
+      return fallback;
+    }
+    const category = Number(configured);
+    if (!Number.isFinite(category) || category <= 0) {
+      return fallback;
+    }
+    return category;
   }
 
   /**

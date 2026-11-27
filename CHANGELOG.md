@@ -1,3 +1,9 @@
+## [3.1.3](https://github.com/bradleytechman/homebridge-smartthings-tv/compare/v3.1.2...v3.1.3) (2026-11-27)
+
+### Features
+
+* publish soundbars as Televisions so Apple Home shows the TV tile and remote
+
 ## [3.1.2](https://github.com/o-lukas/homebridge-smartthings-tv/compare/v3.1.1...v3.1.2) (2026-11-12)
 
 

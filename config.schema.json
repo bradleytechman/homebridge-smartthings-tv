@@ -281,7 +281,7 @@
             "category": {
               "title": "Display icon",
               "type": "integer",
-              "description": "The icon to be used as a hint to iOS clients about what type of Accessory this represents. Can be used to override default values.",
+              "description": "Icon hint for Apple Home. Soundbars and TVs both default to Television. Set this only to override that.",
               "required": false,
               "oneOf": [
                 {
