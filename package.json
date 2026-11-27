@@ -2,7 +2,7 @@
   "displayName": "Homebridge SmartThings TV",
   "name": "@o-lukas/homebridge-smartthings-tv",
   "type": "module",
-  "version": "3.1.4",
+  "version": "3.1.5",
   "description": "Samsung TVs and soundbars in Apple Home via SmartThings. Soundbars are published as televisions.",
   "author": "o-lukas",
   "license": "MIT",

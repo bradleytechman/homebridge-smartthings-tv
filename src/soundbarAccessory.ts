@@ -94,7 +94,8 @@ export class SoundbarAccessory extends SmartThingsAccessory {
     }
 
     if (this.capabilities.includes('samsungvd.audioInputSource') &&
-      !this.inputSetCapability()) {
+      !this.inputSetCapability() &&
+      !this.hasCapability('execute')) {
       this.logWarn('This soundbar has no input-source command. Home can list sources, but changing them will fail.');
     }
   }
